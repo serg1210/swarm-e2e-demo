@@ -1,0 +1,9 @@
+{
+  "name": "swarm-e2e-demo",
+  "description": "A tiny text utility library: slugify and truncate.",
+  "paths": ["src/**", "test/**"],
+  "protect": ["package.json"],
+  "verify": [{ "name": "unit-tests", "run": "node --test", "timeoutSec": 120 }],
+  "limits": { "maxFilesChanged": 5, "maxDiffLines": 200 },
+  "review": { "quorum": 1 }
+}

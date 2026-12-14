@@ -1,0 +1,53 @@
+{
+  "generatedAt": "2026-12-14T05:46:29.964Z",
+  "byProject": {},
+  "totals": {
+    "tasks": 0,
+    "workers": 0,
+    "costUsd": 0,
+    "invalidReceipts": 0
+  },
+  "workers": [],
+  "recent": [],
+  "impact": {
+    "merged": 0,
+    "receipts": 0,
+    "reports": 0,
+    "tokens": null
+  },
+  "projects": [
+    {
+      "id": "demo",
+      "name": "swarm-e2e-demo",
+      "description": "A tiny text utility library: slugify and truncate.",
+      "vision": null,
+      "history": [],
+      "usdPerUnit": null,
+      "tasks": [
+        {
+          "ref": "demo/slugify-clean",
+          "title": "Drop punctuation and repeated separators from slugs",
+          "size": "S",
+          "outcome": "Titles with punctuation become clean URL slugs",
+          "feature": null,
+          "scope": "must",
+          "state": "open"
+        },
+        {
+          "ref": "demo/truncate-max",
+          "title": "Keep truncated text within the maximum length",
+          "size": "S",
+          "outcome": "Shortened text never exceeds the requested length",
+          "feature": null,
+          "scope": "must",
+          "state": "open"
+        }
+      ],
+      "milestones": [],
+      "currentMilestone": null,
+      "backlog": 2,
+      "milestone": null
+    }
+  ],
+  "fame": []
+}
