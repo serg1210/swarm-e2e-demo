@@ -1,0 +1,69 @@
+{
+  "v": 1,
+  "kind": "receipt",
+  "project": "demo",
+  "task": "truncate-max",
+  "base": "b56c7eee3c883b7fd3cce5666d729ee6401d841f",
+  "work": "3e5b56801921b66320e28a7f1d9e47fbcf4ceaef",
+  "tree": "98a326968d07eab26b900f1b2e25ea24bb61d6ea",
+  "diffSha256": "164a5c725c9ab4ead48a4515000ff1c316bf184dc12307eacb8362eb974823e1",
+  "filesChanged": 2,
+  "linesChanged": 14,
+  "agent": {
+    "runner": "claude",
+    "model": "claude-opus-5-5",
+    "version": "2.1.346"
+  },
+  "usage": {
+    "inputTokens": 32349,
+    "outputTokens": 1849,
+    "costUsd": 0.0798204,
+    "turns": 9,
+    "durationMs": 14981
+  },
+  "attempts": 1,
+  "sandbox": "seatbelt",
+  "verify": [
+    {
+      "name": "unit-tests",
+      "run": "node --test",
+      "exit": 0,
+      "ms": 122,
+      "outputSha256": "887afb529ffd347319a8d380f958dffc9a4bef200aef171b90b085dec2fff7c5"
+    },
+    {
+      "name": "task-1",
+      "run": "node --test .swarm/projects/demo/tasks/truncate-max.test.mjs",
+      "exit": 0,
+      "ms": 107,
+      "outputSha256": "70f2ee72e99ae745a384ddcb36ddc296aaf7d0e7d6765f9e36a4667745510802"
+    }
+  ],
+  "report": {
+    "v": 1,
+    "model": "claude-opus-5-5",
+    "modelSource": "cli",
+    "runner": "claude",
+    "version": "2.1.346",
+    "effort": null,
+    "tools": {
+      "Edit": 2,
+      "Glob": 1,
+      "Read": 5
+    },
+    "loaded": {
+      "skills": 0,
+      "plugins": 6,
+      "mcpServers": 0
+    },
+    "promptSha256": "b9642a2e26c3a58a223e213a4a98ea23fa888083341104fff22466b495674b91",
+    "approach": "- The fix is one extra early-return branch and a corrected slice length, using plain `String.prototype.slice`. It matches the small, dependency-free style of the existing function, and no new dependencies were added.\n- The tests use `node:test` and `node:assert/strict`, as the existing test file does, so `node --test` picks them up.\n- Each new assertion was checked by hand against the code, along with the maintainer's acceptance test (`ab...`, `abcde`, `ab`)."
+  },
+  "ts": "2026-12-14T05:50:52.255Z",
+  "signer": {
+    "id": "40553ad5eb16a363",
+    "handle": "serg1210",
+    "publicKey": "MCowBQYDK2VwAyEAwQ4qMVtkDJ1fGlPS9Yjqe2rUrpPnGUEVHRY2DPRQgQM="
+  },
+  "sig": "0i63LeLF52FjMMXGeEP9AgHiBSbN5IklMvSqhnWRk35kxXMNFLRXpTQO8tVMbkkwLi3MbPGGEWhmw2JSJgBSCw=="
+}
