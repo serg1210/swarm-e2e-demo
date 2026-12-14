@@ -1,0 +1,69 @@
+{
+  "v": 1,
+  "kind": "receipt",
+  "project": "demo",
+  "task": "slugify-clean",
+  "base": "b56c7eee3c883b7fd3cce5666d729ee6401d841f",
+  "work": "bd9032a08f4e576686837eb8600dd7610b23df04",
+  "tree": "29419839a85f127af74980dcd1e64aa8cc62f00a",
+  "diffSha256": "9aaa08c08c16df72dac11a5c3c9497ce6e0b8bace28cfcc1ad69a6635d067090",
+  "filesChanged": 2,
+  "linesChanged": 15,
+  "agent": {
+    "runner": "claude",
+    "model": "claude-opus-5-5",
+    "version": "2.1.346"
+  },
+  "usage": {
+    "inputTokens": 31108,
+    "outputTokens": 2117,
+    "costUsd": 0.0818434,
+    "turns": 9,
+    "durationMs": 20132
+  },
+  "attempts": 1,
+  "sandbox": "seatbelt",
+  "verify": [
+    {
+      "name": "unit-tests",
+      "run": "node --test",
+      "exit": 0,
+      "ms": 111,
+      "outputSha256": "9eb98ef62bcbaea40f06094a79cc665ab3e494c40fa5207b004228cb7c50392e"
+    },
+    {
+      "name": "task-1",
+      "run": "node --test .swarm/projects/demo/tasks/slugify-clean.test.mjs",
+      "exit": 0,
+      "ms": 97,
+      "outputSha256": "96ec3f491e894bfa095ed90a497366a9606969819fa239e71dd160298df67a20"
+    }
+  ],
+  "report": {
+    "v": 1,
+    "model": "claude-opus-5-5",
+    "modelSource": "cli",
+    "runner": "claude",
+    "version": "2.1.346",
+    "effort": null,
+    "tools": {
+      "Edit": 2,
+      "Glob": 1,
+      "Read": 5
+    },
+    "loaded": {
+      "skills": 0,
+      "plugins": 6,
+      "mcpServers": 0
+    },
+    "promptSha256": "b7137ad3ead231243bec38c6723289560b443e54272da67d212aec0b90ef62c3",
+    "approach": "- I used only built-in `String.prototype.toLowerCase` and `replace` with regular expressions, so there are no new dependencies. This matches the one-line style already used in `src/text.mjs`.\n- Lowercasing comes first, so the separator pattern only needs to match `[a-z0-9]`. `/[^a-z0-9]+/g` turns each run of other characters into one `-`. Because runs are already merged, there can be at most one hyphen at each end, which `/^-|-$/g` removes.\n- Testing: I couldn't run commands here, so I haven't run `node --test` or the task's test file. I checked the expected results by tracing the code by hand against the three cases in `.swarm/projects/demo/tasks/slugify-clean.test.mjs` and the cases in `test/text.test.mjs`. The tests use the repo's existing `node:test` and `node:assert/strict` setup."
+  },
+  "ts": "2026-12-14T06:04:24.312Z",
+  "signer": {
+    "id": "40553ad5eb16a363",
+    "handle": "serg1210",
+    "publicKey": "MCowBQYDK2VwAyEAwQ4qMVtkDJ1fGlPS9Yjqe2rUrpPnGUEVHRY2DPRQgQM="
+  },
+  "sig": "Y2PRkEUHV82eMrefg+KR2YA/rvPmutanbpayfyxKMEQj2juLRZ/Da1wy5prgyS/nF6XFWa9FPqkvI4teekEzCA=="
+}
