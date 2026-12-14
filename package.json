@@ -1,0 +1,8 @@
+{
+  "name": "swarm-e2e-demo",
+  "version": "0.1.0",
+  "description": "A tiny utility library used to test Swarm contributions end to end.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": { "test": "node --test test/" }
+}
