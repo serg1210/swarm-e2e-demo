@@ -8,4 +8,15 @@ test('slugify lowercases and joins words', () => {
 
 test('truncate leaves short text alone', () => {
   assert.equal(truncate('abc', 5), 'abc');
+  assert.equal(truncate('abcde', 5), 'abcde');
+});
+
+test('truncate keeps the result within max, ellipsis included', () => {
+  assert.equal(truncate('abcdefgh', 5), 'ab...');
+  assert.equal(truncate('abcdefgh', 3), '...');
+});
+
+test('truncate drops the ellipsis when max is below 3', () => {
+  assert.equal(truncate('abcdef', 2), 'ab');
+  assert.equal(truncate('abcdef', 0), '');
 });
