@@ -4,5 +4,5 @@
   "description": "A tiny utility library used to test Swarm contributions end to end.",
   "type": "module",
   "license": "MIT",
-  "scripts": { "test": "node --test test/" }
+  "scripts": { "test": "node --test" }
 }
