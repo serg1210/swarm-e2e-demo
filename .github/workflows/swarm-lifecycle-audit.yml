@@ -1,0 +1,113 @@
+name: Swarm external lifecycle audit
+# Disposable evidence branch only. Does not install main CI or change branch policy.
+on:
+  push:
+    branches: [experiment/swarm-lifecycle-audit-20261216]
+permissions:
+  contents: read
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: b56c7eee3c883b7fd3cce5666d729ee6401d841f
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Confirm both protected acceptance tests fail on the pinned base
+        shell: bash
+        run: |
+          for task in truncate-max slugify-clean; do
+            if node --test ".swarm/projects/demo/tasks/$task.test.mjs" > "$RUNNER_TEMP/$task.log" 2>&1; then
+              cat "$RUNNER_TEMP/$task.log"
+              echo "Unexpected passing baseline: $task"
+              exit 1
+            fi
+            cat "$RUNNER_TEMP/$task.log"
+            grep -q 'ERR_ASSERTION' "$RUNNER_TEMP/$task.log"
+          done
+          echo 'Both pre-existing protected tests failed with assertions.'
+  verify-submission:
+    name: Verify exact PR ${{ matrix.pr }} and reject tampered receipt
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - pr: 6
+            head: e00b7ab724b1678bd4c9b9fd42c6f3fb81c0d48c
+            task: truncate-max
+          - pr: 7
+            head: e24f3ed7ebeaab1eb6667f920f282949fb0d6b39
+            task: slugify-clean
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: serg1210/swarm
+          ref: 50122431b1738222b77cf0831bd5f137b90f7fcd
+          path: verifier
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.head }}
+          path: candidate
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check exact head, signed work, policy and pinned checks
+        env:
+          EXPECTED_HEAD: ${{ matrix.head }}
+          TASK: ${{ matrix.task }}
+        shell: bash
+        run: |
+          test "$(git -C candidate rev-parse HEAD)" = "$EXPECTED_HEAD"
+          node verifier/bin/swarm.mjs ci --cwd candidate --base b56c7eee3c883b7fd3cce5666d729ee6401d841f --title "[swarm] demo/$TASK: audit" --registry off --unsafe-no-sandbox
+      - name: Reject altered receipt without changing any GitHub ref
+        env:
+          TASK: ${{ matrix.task }}
+        shell: bash
+        run: |
+          receipt=".swarm/receipts/demo/$TASK/40553ad5eb16a363.json"
+          node --input-type=module -e 'import fs from "node:fs"; const p=process.argv[1]; const r=JSON.parse(fs.readFileSync(p)); r.usage.inputTokens+=1; fs.writeFileSync(p,JSON.stringify(r,null,2)+"\n")' "candidate/$receipt"
+          git -C candidate add -- "$receipt"
+          git -C candidate -c user.name='Swarm audit' -c user.email='audit@example.invalid' commit --amend --no-edit
+          if node verifier/bin/swarm.mjs ci --cwd candidate --base b56c7eee3c883b7fd3cce5666d729ee6401d841f --title "[swarm] demo/$TASK: audit" --registry off --unsafe-no-sandbox > "$RUNNER_TEMP/tamper.log" 2>&1; then
+            cat "$RUNNER_TEMP/tamper.log"
+            echo 'Unexpected acceptance of altered receipt'
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/tamper.log"
+          grep -q 'receipt signature:' "$RUNNER_TEMP/tamper.log"
+          echo 'Tampered receipt correctly rejected.'
+  integration:
+    name: Verify proposed combined tree (no merge on GitHub)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: b56c7eee3c883b7fd3cce5666d729ee6401d841f
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Integrate exact existing PR heads in disposable checkout
+        shell: bash
+        run: |
+          git fetch --no-tags origin refs/pull/6/head:refs/audit/pr6 refs/pull/7/head:refs/audit/pr7
+          test "$(git rev-parse refs/audit/pr6)" = "e00b7ab724b1678bd4c9b9fd42c6f3fb81c0d48c"
+          test "$(git rev-parse refs/audit/pr7)" = "e24f3ed7ebeaab1eb6667f920f282949fb0d6b39"
+          git -c user.name='Swarm audit' -c user.email='audit@example.invalid' merge --no-ff --no-edit refs/audit/pr6
+          git -c user.name='Swarm audit' -c user.email='audit@example.invalid' merge --no-ff --no-edit refs/audit/pr7
+          git diff --exit-code b56c7eee3c883b7fd3cce5666d729ee6401d841f HEAD -- .swarm/projects
+          git rev-parse HEAD^{tree}
+          npm test
+          node --test .swarm/projects/demo/tasks/truncate-max.test.mjs .swarm/projects/demo/tasks/slugify-clean.test.mjs
+          echo 'Both pinned contracts hold in the proposed combined tree.'
