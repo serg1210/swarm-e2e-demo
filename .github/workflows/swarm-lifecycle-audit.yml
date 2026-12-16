@@ -111,3 +111,72 @@ jobs:
           npm test
           node --test .swarm/projects/demo/tasks/truncate-max.test.mjs .swarm/projects/demo/tasks/slugify-clean.test.mjs
           echo 'Both pinned contracts hold in the proposed combined tree.'
+
+  contract-edge:
+    name: Reproduce independently reviewed ASCII contract gap
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: e24f3ed7ebeaab1eb6667f920f282949fb0d6b39
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Probe exact submitted slugify against literal ASCII contract
+        shell: bash
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict'
+          import {slugify} from './src/text.mjs'
+          for (const [input,expected] of [['a\u212Ab','a-b'],['a\u0130b','a-b']]) {
+            const actual=slugify(input)
+            console.log(JSON.stringify({input,expected,actual,match:actual===expected}))
+            assert.notEqual(actual, expected, 'Known defect changed; investigate instead of claiming reproduction')
+          }
+          console.log('Expected contract discrepancy reproduced on exact PR #7 head (not an acceptance pass).')
+          JS
+  negative-policy:
+    name: Probe protected path and ordinary-title handling
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: serg1210/swarm
+          ref: 50122431b1738222b77cf0831bd5f137b90f7fcd
+          path: verifier
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: e00b7ab724b1678bd4c9b9fd42c6f3fb81c0d48c
+          path: candidate
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Add unauthorized protected-file modification to disposable receipt commit
+        shell: bash
+        run: |
+          printf '\n// audit negative control, never pushed\n' >> candidate/.swarm/projects/demo/tasks/truncate-max.test.mjs
+          git -C candidate add .swarm/projects/demo/tasks/truncate-max.test.mjs
+          git -C candidate -c user.name='Swarm audit' -c user.email='audit@example.invalid' commit --amend --no-edit
+          if node verifier/bin/swarm.mjs ci --cwd candidate --base b56c7eee3c883b7fd3cce5666d729ee6401d841f --title '[swarm] demo/truncate-max: audit' --registry off --unsafe-no-sandbox > "$RUNNER_TEMP/protected-negative.log" 2>&1; then
+            cat "$RUNNER_TEMP/protected-negative.log"
+            echo 'Unexpected acceptance of extra protected path in signed submission'
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/protected-negative.log"
+          echo 'Protected-path mutation rejected by signed submission path.'
+      - name: Record verifier classification with ordinary PR title on same disposable tree
+        shell: bash
+        run: |
+          if node verifier/bin/swarm.mjs ci --cwd candidate --base b56c7eee3c883b7fd3cce5666d729ee6401d841f --title 'Audit ordinary change' --registry off --unsafe-no-sandbox > "$RUNNER_TEMP/ordinary.log" 2>&1; then
+            cat "$RUNNER_TEMP/ordinary.log"
+            echo 'OBSERVATION: ordinary-title verification accepted identical synthetic tree.'
+          else
+            cat "$RUNNER_TEMP/ordinary.log"
+            echo 'OBSERVATION: ordinary-title verification rejected identical synthetic tree.'
+          fi
