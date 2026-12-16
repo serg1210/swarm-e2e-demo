@@ -180,3 +180,69 @@ jobs:
             cat "$RUNNER_TEMP/ordinary.log"
             echo 'OBSERVATION: ordinary-title verification rejected identical synthetic tree.'
           fi
+
+  ledger-replay:
+    name: Reconcile prospective merge credits and duplicate receipt control
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: serg1210/swarm
+          ref: 50122431b1738222b77cf0831bd5f137b90f7fcd
+          path: verifier
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: b56c7eee3c883b7fd3cce5666d729ee6401d841f
+          path: candidate
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Replay ledger on exact prospective trees and isolated copies
+        shell: bash
+        run: |
+          snapshot() {
+            node verifier/bin/swarm.mjs ledger --json --cwd candidate > "$RUNNER_TEMP/$1-ledger.json"
+            node verifier/bin/swarm.mjs stats --json --cwd candidate > "$RUNNER_TEMP/$1-stats.json"
+            node --input-type=module - "$1" "$RUNNER_TEMP" <<'JS'
+          import fs from 'node:fs'
+          const [name,dir]=process.argv.slice(2)
+          const ledger=JSON.parse(fs.readFileSync(dir+'/'+name+'-ledger.json'))
+          const stats=JSON.parse(fs.readFileSync(dir+'/'+name+'-stats.json'))
+          console.log(JSON.stringify({name,totals:ledger.totals,workerLines:ledger.workers.reduce((n,w)=>n+w.linesChanged,0),projectDone:stats.projects.find(p=>p.id==='demo')?.done,statsTasks:stats.totals.tasks}))
+          JS
+          }
+          snapshot baseline
+          git -C candidate fetch --no-tags origin refs/pull/6/head:refs/audit/pr6 refs/pull/7/head:refs/audit/pr7
+          test "$(git -C candidate rev-parse refs/audit/pr6)" = "e00b7ab724b1678bd4c9b9fd42c6f3fb81c0d48c"
+          test "$(git -C candidate rev-parse refs/audit/pr7)" = "e24f3ed7ebeaab1eb6667f920f282949fb0d6b39"
+          git -C candidate -c user.name='Swarm audit' -c user.email='audit@example.invalid' merge --no-ff --no-edit refs/audit/pr6
+          snapshot after6
+          git -C candidate -c user.name='Swarm audit' -c user.email='audit@example.invalid' merge --no-ff --no-edit refs/audit/pr7
+          snapshot after7
+          receipt='candidate/.swarm/receipts/demo/truncate-max/40553ad5eb16a363.json'
+          cp "$receipt" candidate/.swarm/receipts/demo/truncate-max/audit-replay.json
+          snapshot duplicate
+          rm candidate/.swarm/receipts/demo/truncate-max/audit-replay.json
+          node --input-type=module -e 'import fs from "node:fs"; const p=process.argv[1]; const r=JSON.parse(fs.readFileSync(p)); r.usage.inputTokens+=1; fs.writeFileSync(p,JSON.stringify(r,null,2)+"\n")' "$receipt"
+          snapshot tampered
+          node --input-type=module - "$RUNNER_TEMP" <<'JS'
+          import fs from 'node:fs'
+          import assert from 'node:assert/strict'
+          const dir=process.argv[2]
+          const read=(name,kind)=>JSON.parse(fs.readFileSync(dir+'/'+name+'-'+kind+'.json'))
+          for(const [name,count] of [['baseline',0],['after6',1],['after7',2]]) {
+            const l=read(name,'ledger'), s=read(name,'stats')
+            assert.equal(l.totals.tasks,count)
+            assert.equal(l.totals.invalidReceipts,0)
+            assert.equal(s.projects.find(p=>p.id==='demo').done,count)
+          }
+          const after=read('after7','ledger'), duplicate=read('duplicate','ledger'), tampered=read('tampered','ledger')
+          assert.equal(after.workers.reduce((n,w)=>n+w.linesChanged,0),29)
+          assert.equal(tampered.totals.tasks,1)
+          assert.equal(tampered.totals.invalidReceipts,1)
+          console.log('Duplicate receipt observed credits: '+duplicate.totals.tasks+'; expected unique receipts: 2. No files pushed.')
+          JS
