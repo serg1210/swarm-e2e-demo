@@ -6,5 +6,6 @@ export function slugify(title) {
 // Shorten text to at most `max` characters, ending with "..." when cut.
 export function truncate(text, max) {
   if (text.length <= max) return text;
-  return text.slice(0, max) + '...';
+  if (max < 3) return text.slice(0, max);
+  return text.slice(0, max - 3) + '...';
 }
