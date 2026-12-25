@@ -1,0 +1,26 @@
+{
+  "name": "swarm-e2e-demo",
+  "verify": [
+    {
+      "name": "unit-tests",
+      "run": "node --test"
+    }
+  ],
+  "sandbox": {
+    "network": false
+  },
+  "review": {
+    "quorum": 1,
+    "ownerMayApprove": true,
+    "tiers": [
+      {
+        "paths": [
+          ".github/**",
+          ".swarm/projects/*/project.json"
+        ],
+        "quorum": 2
+      }
+    ],
+    "ownerAgentReview": true
+  }
+}
