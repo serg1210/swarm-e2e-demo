@@ -9,3 +9,8 @@ export function truncate(text, max) {
   if (max < 3) return text.slice(0, max);
   return text.slice(0, max - 3) + '...';
 }
+
+// Count the words in a text; words are separated by any run of whitespace.
+export function wordCount(text) {
+  return text.trim() ? text.trim().split(/\s+/).length : 0;
+}
