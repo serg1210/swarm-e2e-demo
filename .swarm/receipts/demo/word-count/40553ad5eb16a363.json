@@ -1,0 +1,65 @@
+{
+  "v": 1,
+  "kind": "receipt",
+  "project": "demo",
+  "task": "word-count",
+  "base": "333e4bf623041145b58db574f028f1c813d3b314",
+  "work": "844b403c056bd4deda6862a9c29f6de75c9414bb",
+  "tree": "65ee69a35440f97a5e58ce6ea992ab909aa7020b",
+  "diffSha256": "b56c0981992f6170187de70cb9a9653ca90a5a0ff17f0c7a0aae72b0c76d1cea",
+  "filesChanged": 2,
+  "linesChanged": 11,
+  "agent": {
+    "runner": "shell:claude",
+    "model": "unknown",
+    "selfReported": true
+  },
+  "usage": {
+    "inputTokens": 0,
+    "outputTokens": 0,
+    "costUsd": 0,
+    "turns": 0,
+    "durationMs": 8022
+  },
+  "attempts": 1,
+  "sandbox": "seatbelt",
+  "verify": [
+    {
+      "name": "unit-tests",
+      "run": "node --test",
+      "exit": 0,
+      "ms": 104,
+      "outputSha256": "89ee969aac21991ffc056866f326709247d10e7522b112ba5ca5b9f2d65d559f"
+    },
+    {
+      "name": "task-1",
+      "run": "node --test .swarm/projects/demo/tasks/word-count.test.mjs",
+      "exit": 0,
+      "ms": 117,
+      "outputSha256": "d7d7d539a93f307d51aa70ce077de9369770dfa148214a6724abc095d5653503"
+    }
+  ],
+  "report": {
+    "v": 1,
+    "model": "unknown",
+    "modelSource": "unknown",
+    "runner": "shell:claude",
+    "version": null,
+    "effort": null,
+    "tools": {},
+    "loaded": {
+      "skills": 0,
+      "plugins": 0,
+      "mcpServers": 0
+    },
+    "promptSha256": "d49d0b84a318d66fbc5fba7a4312c1e0c31a06849cb3c433491ded57e2a8712e",
+    "approach": null
+  },
+  "ts": "2026-12-25T03:33:14.972Z",
+  "signer": {
+    "id": "40553ad5eb16a363",
+    "handle": "serg1210",
+    "publicKey": "MCowBQYDK2VwAyEAwQ4qMVtkDJ1fGlPS9Yjqe2rUrpPnGUEVHRY2DPRQgQM="
+  },
+  "sig": "NDCMyvAaAMBDQG93v73zHGKI/Fp0HzJ0sLemHX+DjOAGnM9CeWqG/BlJWPv2aSki4fqvEwF3f2yhi3Ld3im8AA=="
+}
