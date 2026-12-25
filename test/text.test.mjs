@@ -20,3 +20,9 @@ test('truncate drops the ellipsis when max is below 3', () => {
   assert.equal(truncate('abcdef', 2), 'ab');
   assert.equal(truncate('abcdef', 0), '');
 });
+
+test('wordCount ignores extra whitespace', async () => {
+  const { wordCount } = await import('../src/text.mjs');
+  assert.equal(wordCount(' one  two\tthree\n'), 3);
+  assert.equal(wordCount(' '), 0);
+});
